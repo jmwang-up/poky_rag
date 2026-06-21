@@ -116,6 +116,7 @@ def main():
                 print("\nBye!")
                 break
     else:
+        logger.error(f"args.query {args.query}")
         handle(args.query)
 
 

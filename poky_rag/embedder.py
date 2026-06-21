@@ -250,9 +250,20 @@ class OpenAIEmbedder(BaseEmbedder):
         if self.dimensions is not None:
             payload["dimensions"] = self.dimensions
 
+        # Log request diagnostics to help debug connection issues
+        input_texts = payload["input"]
+        total_chars = sum(len(t) for t in input_texts)
+        batch_info = (
+            f"batch_size={len(input_texts)}, "
+            f"total_chars={total_chars}, "
+            f"min_len={min(len(t) for t in input_texts)}, "
+            f"max_len={max(len(t) for t in input_texts)}"
+        )
+
         last_exc: Optional[Exception] = None
         for attempt in range(1, self.max_retries + 1):
             try:
+                logger.info("Embedding request: %s", batch_info)
                 resp = self._client.post(
                     f"{self.api_base}/embeddings",
                     json=payload,
@@ -263,24 +274,34 @@ class OpenAIEmbedder(BaseEmbedder):
                 )
                 resp.raise_for_status()
                 data = resp.json()
-
                 # Re-order by index (API may return out-of-order)
                 ordered = sorted(data["data"], key=lambda x: x["index"])
                 return [item["embedding"] for item in ordered]
 
-            except (httpx.HTTPStatusError, httpx.RequestError) as exc:
+            except httpx.HTTPStatusError as exc:
                 last_exc = exc
                 logger.warning(
-                    "OpenAI API error (attempt %d/%d): %s",
-                    attempt, self.max_retries, exc,
+                    "HTTP %d error (attempt %d/%d): %s",
+                    exc.response.status_code, attempt, self.max_retries, exc,
                 )
-                # Log response body for 4xx errors (contains the real reason)
-                if isinstance(exc, httpx.HTTPStatusError) and exc.response is not None:
+                if exc.response is not None:
                     try:
                         body = exc.response.text
                         logger.warning("API response body: %s", body[:500])
                     except Exception:
                         pass
+                if attempt < self.max_retries:
+                    import time
+                    time.sleep(1.5 ** attempt)
+
+            except httpx.RequestError as exc:
+                last_exc = exc
+                # Connection-level error — no HTTP response, log request details
+                logger.warning(
+                    "Connection error (attempt %d/%d): %s\n"
+                    "  Request info: %s",
+                    attempt, self.max_retries, exc, batch_info,
+                )
                 if attempt < self.max_retries:
                     import time
                     time.sleep(1.5 ** attempt)
