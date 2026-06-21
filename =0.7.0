@@ -1,0 +1,11 @@
+Collecting tiktoken
+  Using cached tiktoken-0.13.0-cp312-cp312-win_amd64.whl.metadata (6.8 kB)
+Requirement already satisfied: regex in e:\code\rag_code\.venv\lib\site-packages (from tiktoken) (2026.5.9)
+Requirement already satisfied: requests in e:\code\rag_code\.venv\lib\site-packages (from tiktoken) (2.34.2)
+Requirement already satisfied: charset_normalizer<4,>=2 in e:\code\rag_code\.venv\lib\site-packages (from requests->tiktoken) (3.4.7)
+Requirement already satisfied: idna<4,>=2.5 in e:\code\rag_code\.venv\lib\site-packages (from requests->tiktoken) (3.18)
+Requirement already satisfied: urllib3<3,>=1.26 in e:\code\rag_code\.venv\lib\site-packages (from requests->tiktoken) (2.7.0)
+Requirement already satisfied: certifi>=2023.5.7 in e:\code\rag_code\.venv\lib\site-packages (from requests->tiktoken) (2026.6.17)
+Using cached tiktoken-0.13.0-cp312-cp312-win_amd64.whl (874 kB)
+Installing collected packages: tiktoken
+Successfully installed tiktoken-0.13.0

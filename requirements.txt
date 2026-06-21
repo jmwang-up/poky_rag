@@ -1,0 +1,19 @@
+# Core
+sentence-transformers>=3.0.0
+numpy>=1.24
+
+# Tokenizer for OpenAI embedding token-limit truncation
+tiktoken>=0.7.0
+
+# Vector stores (pick one)
+chromadb>=0.5.0
+# qdrant-client>=1.9.0
+
+# Config
+pyyaml>=6.0
+
+# HTTP for LLM calls
+httpx>=0.27.0
+
+# UI
+rich>=13.0.0

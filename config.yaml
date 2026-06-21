@@ -1,0 +1,50 @@
+# ============================================
+# Poky RAG Configuration / 配置
+# ============================================
+
+# Path to cloned poky repository / poky 源码树路径
+# Clone with / 克隆方式:
+#   git clone -b styhead git://git.yoctoproject.org/poky data/poky
+poky_path: "./data/poky"
+
+# --- Embedding model settings / 嵌入模型配置 ---
+embedding:
+  type: "openai"                 # "bge-m3"（本地模型）| "openai"（API，无需下载模型）
+  model: "BAAI/bge-m3"          # 仅在 type=bge-m3 时有效
+  device: "auto"                 # auto / cuda / cpu — 仅在 type=bge-m3 时有效
+  batch_size: 32                 # 批处理大小（GPU 显存不足时调小，如 4GB 显存用 16）
+  use_fp16: true                 # 半精度，节省约 50% 显存 — 仅在 type=bge-m3 时有效
+
+  # OpenAI-compatible embedding API（仅在 type=openai 时使用）
+  openai:
+    model: "text-embedding-3-small"   # 可选 text-embedding-3-large, text-embedding-ada-002
+    api_key: "${OPENAI_API_KEY}"      # 建议用环境变量，勿明文写在配置中
+    api_base: "https://api.openai-proxy.org/v1"  # 可替换为 Ollama / vLLM 等兼容端点
+    # dimensions: 1536                     # 可选：缩小向量维度
+    batch_size: 64                         # 每批最多 64 条文本
+
+# --- Vector store settings / 向量存储配置 ---
+vector_store:
+  type: "chroma"                 # chroma | qdrant（二选一）
+
+  # Chroma（嵌入式，零配置，文件持久化）
+  chroma_path: "./data/chroma_db"
+  collection_name: "poky"
+
+  # Qdrant（需先安装 qdrant-client）
+  # qdrant_path: "./data/qdrant_db"
+  # collection_name: "poky"
+
+# --- Retrieval settings / 检索配置 ---
+retrieval:
+  top_k: 12                      # 每次检索返回的文档块数
+  score_threshold: 0.0           # 最低相似度阈值 (0-1)，低于此值的结果会被丢弃
+
+# --- LLM settings / 大语言模型配置 ---
+llm:
+  provider: "openai"             # openai | anthropic（二选一）
+  model: "gpt-4o-mini"          # 可选 claude-sonnet-4-6、deepseek-chat 等
+  api_key: "${OPENAI_API_KEY}"  # 通过环境变量注入（config.py 自动解析 ${VAR_NAME}）
+  # api_base: "https://api.openai.com/v1"  # 可替换为 Ollama / vLLM 等兼容端点
+  api_base: "https://api.openai-proxy.org/v1"
+  temperature: 0.3               # 生成温度（0=精确，1=创意）
